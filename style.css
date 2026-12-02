@@ -21,7 +21,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   padding: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .app-container {
@@ -216,7 +216,7 @@ body {
   background: #0f172a;
   border: 1px solid var(--card-border);
   border-radius: 10px;
-  padding: 10px;
+  padding: 11px;
   margin-bottom: 10px;
 }
 
@@ -225,31 +225,70 @@ body {
 }
 
 .sub-title {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--accent);
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
-.formula-line {
-  font-size: 0.78rem;
-  color: #e2e8f0;
-  background: rgba(148, 163, 184, 0.1);
-  padding: 5px 8px;
-  border-radius: 6px;
-  margin-bottom: 6px;
+.math-box {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid #293548;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+  color: #f1f5f9;
   overflow-x: auto;
 }
 
-.sub-text {
-  font-size: 0.79rem;
-  color: #cbd5e1;
-  word-break: break-word;
+.math-box.sub-box {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #334155;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+}
+
+.frac-top {
+  border-bottom: 1px solid #cbd5e1;
+  padding: 0 4px 2px 4px;
+  white-space: nowrap;
+}
+
+.frac-bot {
+  padding: 2px 4px 0 4px;
+  white-space: nowrap;
+}
+
+.op {
+  margin: 0 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.eq {
+  margin: 0 5px;
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.res-val {
+  color: #38bdf8;
+  font-weight: 700;
 }
 
 .regime-note {
   margin-top: 6px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #f8fafc;
   padding-top: 6px;

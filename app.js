@@ -1,4 +1,4 @@
-// Packed Bed Pressure Drop & Flow Regime Simulator (Ergun & Reynolds)
+// Packed Bed Pressure Drop & Flow Regime Simulator (Clean Mathematical Notation)
 
 const state = {
   u0: 0.60,
@@ -88,6 +88,17 @@ document.querySelectorAll(".preset-btn").forEach((btn) => {
   });
 });
 
+function frac(top, bot) {
+  return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+}
+
+function fmtNum(n) {
+  if (Math.abs(n) >= 1000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)) {
+    return n.toExponential(2);
+  }
+  return Number(n.toFixed(4)).toString();
+}
+
 function computeErgun(u0, dp_mm, eps, L, phi, rho, mu) {
   const dp = dp_mm / 1000.0;
   const viscous = L * (150.0 * Math.pow(1 - eps, 2) / Math.pow(eps, 3)) * ((mu * u0) / Math.pow(phi * dp, 2));
@@ -151,26 +162,39 @@ function updateSimulation() {
   if (res.rep < 10) {
     state.regime = "Laminar";
     badge.classList.add("badge-laminar");
-    badge.textContent = "Laminar Flow (Rep < 10)";
-    regimeExp.textContent = `Since Re_p = ${res.rep.toFixed(2)} < 10, flow regime is Laminar (viscous forces dominate).`;
+    badge.textContent = "Laminar Flow (Re_p < 10)";
+    regimeExp.innerHTML = `Flow Regime: <strong>Laminar Flow</strong> (Re<sub>p</sub> = ${res.rep.toFixed(2)} &lt; 10) &mdash; Viscous forces dominate.`;
   } else if (res.rep <= 1000) {
     state.regime = "Transitional";
     badge.classList.add("badge-transitional");
     badge.textContent = "Transitional Flow";
-    regimeExp.textContent = `Since 10 <= Re_p (${res.rep.toFixed(2)}) <= 1000, flow regime is Transitional (both viscous and inertial terms matter).`;
+    regimeExp.innerHTML = `Flow Regime: <strong>Transitional Flow</strong> (10 &le; Re<sub>p</sub> = ${res.rep.toFixed(2)} &le; 1000) &mdash; Both viscous and inertial forces are significant.`;
   } else {
     state.regime = "Turbulent";
     badge.classList.add("badge-turbulent");
-    badge.textContent = "Turbulent Flow (Rep > 1000)";
-    regimeExp.textContent = `Since Re_p = ${res.rep.toFixed(2)} > 1000, flow regime is Turbulent (inertial forces dominate).`;
+    badge.textContent = "Turbulent Flow (Re_p > 1000)";
+    regimeExp.innerHTML = `Flow Regime: <strong>Turbulent Flow</strong> (Re<sub>p</sub> = ${res.rep.toFixed(2)} &gt; 1000) &mdash; Inertial forces dominate.`;
   }
 
-  document.getElementById("rep-substitution").textContent =
-    `Re_p = (${state.rho} × ${state.u0} × ${res.dp.toExponential(3)}) / (${state.mu.toExponential(2)} × (1 - ${state.eps})) = ${res.rep.toFixed(2)}`;
+  // Clean fraction formulas without ^ or *
+  document.getElementById("rep-formula-html").innerHTML =
+    `Re<sub>p</sub> <span class="eq">=</span> ${frac("&rho; &middot; u<sub>0</sub> &middot; d<sub>p</sub>", "&mu; &middot; (1 &minus; &varepsilon;)")}`;
 
-  document.getElementById("ergun-substitution").textContent =
-    `ΔP = ${state.L} × [150 × (1 - ${state.eps})² / ${state.eps}³ × (${state.mu.toExponential(2)} × ${state.u0}) / (${state.phi} × ${res.dp.toExponential(3)})² ` +
-    `+ 1.75 × (1 - ${state.eps}) / ${state.eps}³ × (${state.rho} × ${state.u0}²) / (${state.phi} × ${res.dp.toExponential(3)})] = ${res.total.toFixed(1)} Pa (${(res.total / 1000).toFixed(3)} kPa)`;
+  document.getElementById("rep-sub-html").innerHTML =
+    `Re<sub>p</sub> <span class="eq">=</span> ${frac(`${fmtNum(state.rho)} &middot; ${fmtNum(state.u0)} &middot; ${fmtNum(res.dp)}`, `${fmtNum(state.mu)} &middot; (1 &minus; ${fmtNum(state.eps)})`)} <span class="eq">=</span> <span class="res-val">${res.rep.toFixed(2)}</span>`;
+
+  const ergunViscFormula = `150 ${frac("(1 &minus; &varepsilon;)<sup>2</sup>", "&varepsilon;<sup>3</sup>")} ${frac("&mu; &middot; u<sub>0</sub>", "(&phi; &middot; d<sub>p</sub>)<sup>2</sup>")}`;
+  const ergunInertFormula = `1.75 ${frac("1 &minus; &varepsilon;", "&varepsilon;<sup>3</sup>")} ${frac("&rho; &middot; u<sub>0</sub><sup>2</sup>", "&phi; &middot; d<sub>p</sub>")}`;
+
+  document.getElementById("ergun-formula-html").innerHTML =
+    `${frac("&Delta;P", "L")} <span class="eq">=</span> ${ergunViscFormula} <span class="op">+</span> ${ergunInertFormula}`;
+
+  const oneMinusEps = 1 - state.eps;
+  const subVisc = `150 ${frac(`(${fmtNum(oneMinusEps)})<sup>2</sup>`, `(${fmtNum(state.eps)})<sup>3</sup>`)} ${frac(`${fmtNum(state.mu)} &middot; ${fmtNum(state.u0)}`, `(${fmtNum(state.phi)} &middot; ${fmtNum(res.dp)})<sup>2</sup>`)}`;
+  const subInert = `1.75 ${frac(fmtNum(oneMinusEps), `(${fmtNum(state.eps)})<sup>3</sup>`)} ${frac(`${fmtNum(state.rho)} &middot; (${fmtNum(state.u0)})<sup>2</sup>`, `${fmtNum(state.phi)} &middot; ${fmtNum(res.dp)}`)}`;
+
+  document.getElementById("ergun-sub-html").innerHTML =
+    `&Delta;P <span class="eq">=</span> ${fmtNum(state.L)} &middot; [ ${subVisc} <span class="op">+</span> ${subInert} ] <span class="eq">=</span> <span class="res-val">${res.total.toFixed(1)} Pa</span> (${(res.total / 1000).toFixed(3)} kPa)`;
 
   regeneratePacking();
   drawChart();
