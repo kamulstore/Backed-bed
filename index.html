@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#07132b" />
+  <title>Separation Processes 1 | Horizontal Engineering Suite</title>
+  <style>
+    :root {
+      --bg: #061024;
+      --panel: #0f1e3a;
+      --panel-inner: #09152b;
+      --border: #223659;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0c2147 0%, #050c1b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 10px 14px;
+      line-height: 1.4;
+      overflow-x: auto;
+    }
+
+    /* Enforce Horizontal Landscape Layout across Desktop, Tablet, and Phone */
+    .suite-shell {
+      min-width: 1020px;
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .chapter-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--panel-inner);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Strict Horizontal 3-Column Grid (Left Controls | Center Horizontal Visuals & Chart | Right Equations) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 280px 1.15fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      margin-bottom: 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Controls */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      background: var(--panel-inner);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .ctrl-group {
+      margin-bottom: 8px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      font-size: 0.77rem;
+      color: #e2e8f0;
+    }
+
+    input[type="number"] {
+      width: 82px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.79rem;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 5px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .two-col input[type="number"] {
+      width: 100%;
+      margin-top: 2px;
+      text-align: left;
+    }
+
+    /* Badges */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .badge-blue {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    /* Center Column: Wide Horizontal Simulation + Horizontal KPIs + Wide Chart */
+    .sim-canvas-wide {
+      width: 100%;
+      height: 150px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 9px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .kpi-box {
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+
+    .kpi-box.primary {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .kpi-lbl {
+      display: block;
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .kpi-val-sm {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+
+    .chart-canvas-wide {
+      width: 100%;
+      height: 175px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      flex: 1;
+    }
+
+    /* Right Column: Clean Fraction Equations & Summary Table */
+    .eq-card-white {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border: 1.5px solid #cbd5e1;
+      overflow-x: auto;
+    }
+
+    .eq-card-white.sub {
+      background: #f8fafc;
+      border-width: 1px;
+    }
+
+    .eq-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .eq-formula {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .eq-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.12;
+    }
+
+    .frac-top {
+      border-bottom: 1.5px solid #0f172a;
+      padding: 0 3px 2px 3px;
+      white-space: nowrap;
+    }
+
+    .frac-bot {
+      padding: 2px 3px 0 3px;
+      white-space: nowrap;
+    }
+
+    .res-red {
+      color: #b91c1c;
+      font-weight: 800;
+    }
+
+    .regime-note {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .ref-table {
+      background: #ffffff;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      margin-top: auto;
+    }
+
+    .ref-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.78rem;
+    }
+
+    .ref-row:last-child {
+      border-bottom: none;
+    }
+
+    .ref-k {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .ref-v {
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .module-view {
+      display: none;
+    }
+
+    .module-view.active {
+      display: block;
+    }
+
+    /* Mobile Portrait Hint Banner */
+    .rotate-hint {
+      display: none;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent);
+      color: #e0f2fe;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      .rotate-hint {
+        display: block;
+      }
+    }
+
+    .footer-bar {
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      padding: 3px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="suite-shell">
+    <div class="rotate-hint">
+      Tip: Rotate your screen horizontally (Landscape) or scroll sideways to view the full 3-column dashboard side-by-side.
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1>Separation Processes 1 &mdash; Horizontal Engineering Simulation Suite</h1>
+        <p>Wide Landscape Dashboard: Inputs (Left) &bull; Live Process &amp; Curve (Center) &bull; Equations &amp; Substitution (Right)</p>
+      </div>
+
+      <nav class="chapter-tabs" aria-label="Chapter Modules">
+        <button type="button" class="tab-btn active" data-tab="mod-ergun">1. Packed Bed (Ergun)</button>
+        <button type="button" class="tab-btn" data-tab="mod-settling">2. Terminal Settling Velocity</button>
+        <button type="button" class="tab-btn" data-tab="mod-filtration">3. Cake Filtration</button>
+      </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 1: PACKED BED PRESSURE DROP (ERGUN EQUATION)       -->
+    <!-- ========================================================= -->
+    <main id="mod-ergun" class="module-view active">
+      <div class="workspace-grid">
+        <!-- Left: Controls -->
+        <section class="panel">
+          <div class="panel-title"><span>1. Operating Parameters</span></div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn active" data-ergun-fluid="air">Air (25&deg;C)</button>
+            <button type="button" class="preset-btn" data-ergun-fluid="water">Water (25&deg;C)</button>
+            <button type="button" class="preset-btn" data-ergun-fluid="custom">Custom</button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="e-u0-n">Superficial Velocity u<sub>0</sub> (m/s)</label>
+              <input type="number" id="e-u0-n" min="0.01" max="3.0" step="0.01" value="0.60" />
+            </div>
+            <input type="range" id="e-u0-s" min="0.01" max="3.0" step="0.01" value="0.60" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="e-dp-n">Particle Diameter d<sub>p</sub> (mm)</label>
+              <input type="number" id="e-dp-n" min="0.5" max="25.0" step="0.1" value="5.0" />
+            </div>
+            <input type="range" id="e-dp-s" min="0.5" max="25.0" step="0.1" value="5.0" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="e-eps-n">Void Fraction &varepsilon; (-)</label>
+              <input type="number" id="e-eps-n" min="0.25" max="0.65" step="0.01" value="0.40" />
+            </div>
+            <input type="range" id="e-eps-s" min="0.25" max="0.65" step="0.01" value="0.40" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="e-L-n">Bed Length L (m)</label>
+              <input type="number" id="e-L-n" min="0.2" max="6.0" step="0.1" value="2.0" />
+            </div>
+            <input type="range" id="e-L-s" min="0.2" max="6.0" step="0.1" value="2.0" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="e-phi-n">Sphericity &phi; (-)</label>
+              <input type="number" id="e-phi-n" min="0.50" max="1.00" step="0.01" value="0.85" />
+            </div>
+            <input type="range" id="e-phi-s" min="0.50" max="1.00" step="0.01" value="0.85" />
+          </div>
+
+          <div class="two-col">
+            <div class="ctrl-group">
+              <label for="e-rho-n">Density &rho; (kg/m&sup3;)</label>
+              <input type="number" id="e-rho-n" min="0.1" max="5000" step="0.1" value="1.2" />
+            </div>
+            <div class="ctrl-group">
+              <label for="e-mu-n">Viscosity &mu; (Pa&middot;s)</label>
+              <input type="number" id="e-mu-n" min="0.000001" max="1.0" step="0.000001" value="0.000018" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Center: Horizontal Packed Bed Flow + KPIs + Curve -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>2. Horizontal Packed Bed Flow &amp; Pressure Drop Curve</span>
+            <span id="e-badge" class="badge badge-blue">Transitional Flow</span>
+          </div>
+
+          <canvas id="ergunBedCanvas" class="sim-canvas-wide" width="540" height="150"></canvas>
+
+          <div class="kpi-strip">
+            <div class="kpi-box primary">
+              <span class="kpi-lbl">Total Pressure Drop (&Delta;P)</span>
+              <span class="kpi-val" id="e-dp-kpa">0.000 kPa</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Reynolds (Re<sub>p</sub>)</span>
+              <span class="kpi-val-sm" id="e-rep-kpi">0.0</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Gradient (&Delta;P/L)</span>
+              <span class="kpi-val-sm" id="e-grad-kpi">0.00 kPa/m</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Viscous / Inertial</span>
+              <span class="kpi-val-sm" id="e-split-kpi">0% / 0%</span>
+            </div>
+          </div>
+
+          <canvas id="ergunChartCanvas" class="chart-canvas-wide" width="540" height="175"></canvas>
+        </section>
+
+        <!-- Right: Clean Fraction Equations & Summary Table -->
+        <section class="panel">
+          <div class="panel-title"><span>3. Ergun Equations &amp; Step-by-Step Substitution</span></div>
+
+          <div class="eq-card-white">
+            <div class="eq-label">Ergun Equation</div>
+            <div class="eq-formula" id="e-sym-eq"></div>
+          </div>
+
+          <div class="eq-card-white sub">
+            <div class="eq-label">Numerical Substitution (&Delta;P)</div>
+            <div class="eq-sub" id="e-num-eq"></div>
+          </div>
+
+          <div class="eq-card-white sub">
+            <div class="eq-label">Particle Reynolds Number &amp; Flow Regime</div>
+            <div class="eq-sub" id="e-rep-eq"></div>
+            <div class="regime-note" id="e-regime-note"></div>
+          </div>
+
+          <div class="ref-table">
+            <div class="ref-row"><span class="ref-k">Superficial Velocity (u<sub>0</sub>)</span><span class="ref-v" id="e-t-u0">0.6000 m/s</span></div>
+            <div class="ref-row"><span class="ref-k">Reynolds Number (Re<sub>p</sub>)</span><span class="ref-v" id="e-t-rep">0.0000</span></div>
+            <div class="ref-row"><span class="ref-k">Total Pressure Drop (&Delta;P)</span><span class="ref-v" id="e-t-dp">0.0000 kPa (0.00000 bar)</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 2: TERMINAL SETTLING VELOCITY (SEDIMENTATION)      -->
+    <!-- ========================================================= -->
+    <main id="mod-settling" class="module-view">
+      <div class="workspace-grid">
+        <!-- Left: Controls -->
+        <section class="panel">
+          <div class="panel-title"><span>1. Particle &amp; Fluid Properties</span></div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn active" data-settle-preset="sand-water">Sand in Water</button>
+            <button type="button" class="preset-btn" data-settle-preset="dust-air">Dust in Air</button>
+            <button type="button" class="preset-btn" data-settle-preset="custom">Custom</button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="s-dp-n">Particle Diameter d<sub>p</sub> (&mu;m)</label>
+              <input type="number" id="s-dp-n" min="5" max="5000" step="5" value="150" />
+            </div>
+            <input type="range" id="s-dp-s" min="5" max="5000" step="5" value="150" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="s-rhop-n">Particle Density &rho;<sub>p</sub> (kg/m&sup3;)</label>
+              <input type="number" id="s-rhop-n" min="500" max="12000" step="10" value="2650" />
+            </div>
+            <input type="range" id="s-rhop-s" min="500" max="12000" step="10" value="2650" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="s-rhof-n">Fluid Density &rho;<sub>f</sub> (kg/m&sup3;)</label>
+              <input type="number" id="s-rhof-n" min="0.1" max="2000" step="0.1" value="997" />
+            </div>
+            <input type="range" id="s-rhof-s" min="0.1" max="2000" step="0.1" value="997" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="s-mu-n">Fluid Viscosity &mu; (Pa&middot;s)</label>
+              <input type="number" id="s-mu-n" min="0.000001" max="1.0" step="0.000001" value="0.00089" />
+            </div>
+            <input type="range" id="s-mu-s" min="0.000001" max="0.05" step="0.00001" value="0.00089" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="s-H-n">Settling Depth H (m)</label>
+              <input type="number" id="s-H-n" min="0.2" max="10.0" step="0.1" value="1.5" />
+            </div>
+            <input type="range" id="s-H-s" min="0.2" max="10.0" step="0.1" value="1.5" />
+          </div>
+        </section>
+
+        <!-- Center: Horizontal Continuous Clarifier Tank + KPIs + Curve -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>2. Horizontal Clarifier Basin &amp; Settling Curve</span>
+            <span id="s-badge" class="badge badge-green">Stokes Law (Laminar)</span>
+          </div>
+
+          <canvas id="settleCanvas" class="sim-canvas-wide" width="540" height="150"></canvas>
+
+          <div class="kpi-strip">
+            <div class="kpi-box primary">
+              <span class="kpi-lbl">Terminal Velocity (v<sub>t</sub>)</span>
+              <span class="kpi-val" id="s-vt-kpi">0.0000 m/s</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Reynolds (Re<sub>p</sub>)</span>
+              <span class="kpi-val-sm" id="s-rep-kpi">0.00</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Drag Coeff (C<sub>D</sub>)</span>
+              <span class="kpi-val-sm" id="s-cd-kpi">0.00</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Settling Time (H/v<sub>t</sub>)</span>
+              <span class="kpi-val-sm" id="s-time-kpi">0.0 s</span>
+            </div>
+          </div>
+
+          <canvas id="settleChartCanvas" class="chart-canvas-wide" width="540" height="175"></canvas>
+        </section>
+
+        <!-- Right: Clean Fraction Equations & Substitution -->
+        <section class="panel">
+          <div class="panel-title"><span>3. Settling Equations &amp; Substitution</span></div>
+
+          <div class="eq-card-white">
+            <div class="eq-label">Terminal Velocity Formula (Stokes / General Drag)</div>
+            <div class="eq-formula" id="s-sym-eq"></div>
+          </div>
+
+          <div class="eq-card-white sub">
+            <div class="eq-label">Numerical Substitution (v<sub>t</sub>)</div>
+            <div class="eq-sub" id="s-num-eq"></div>
+          </div>
+
+          <div class="eq-card-white sub">
+            <div class="eq-label">Particle Reynolds Number &amp; Settling Regime</div>
+            <div class="eq-sub" id="s-rep-eq"></div>
+            <div class="regime-note" id="s-regime-note"></div>
+          </div>
+
+          <div class="ref-table">
+            <div class="ref-row"><span class="ref-k">Terminal Velocity (v<sub>t</sub>)</span><span class="ref-v" id="s-t-vt">0.0000 m/s</span></div>
+            <div class="ref-row"><span class="ref-k">Reynolds Number (Re<sub>p</sub>)</span><span class="ref-v" id="s-t-rep">0.0000</span></div>
+            <div class="ref-row"><span class="ref-k">Time to Settle Depth H</span><span class="ref-v" id="s-t-time">0.00 s</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 3: CONSTANT-PRESSURE CAKE FILTRATION               -->
+    <!-- ========================================================= -->
+    <main id="mod-filtration" class="module-view">
+      <div class="workspace-grid">
+        <!-- Left: Controls -->
+        <section class="panel">
+          <div class="panel-title"><span>1. Filter Press Parameters</span></div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="f-dp-n">Pressure Drop &minus;&Delta;P (kPa)</label>
+              <input type="number" id="f-dp-n" min="10" max="1000" step="5" value="200" />
+            </div>
+            <input type="range" id="f-dp-s" min="10" max="1000" step="5" value="200" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="f-A-n">Filter Area A (m&sup2;)</label>
+              <input type="number" id="f-A-n" min="0.05" max="10.0" step="0.05" value="0.50" />
+            </div>
+            <input type="range" id="f-A-s" min="0.05" max="10.0" step="0.05" value="0.50" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="f-V-n">Target Filtrate Volume V (m&sup3;)</label>
+              <input type="number" id="f-V-n" min="0.05" max="15.0" step="0.05" value="1.20" />
+            </div>
+            <input type="range" id="f-V-s" min="0.05" max="15.0" step="0.05" value="1.20" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="f-alpha-n">Cake Resistance &alpha; (&times;10<sup>10</sup> m/kg)</label>
+              <input type="number" id="f-alpha-n" min="0.1" max="50.0" step="0.1" value="8.5" />
+            </div>
+            <input type="range" id="f-alpha-s" min="0.1" max="50.0" step="0.1" value="8.5" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="f-cs-n">Slurry Concentration c<sub>s</sub> (kg/m&sup3;)</label>
+              <input type="number" id="f-cs-n" min="1" max="300" step="1" value="25" />
+            </div>
+            <input type="range" id="f-cs-s" min="1" max="300" step="1" value="25" />
+          </div>
+
+          <div class="two-col">
+            <div class="ctrl-group">
+              <label for="f-mu-n">Viscosity &mu; (Pa&middot;s)</label>
+              <input type="number" id="f-mu-n" min="0.0001" max="1.0" step="0.0001" value="0.001" />
+            </div>
+            <div class="ctrl-group">
+              <label for="f-rm-n">Medium R<sub>m</sub> (&times;10<sup>10</sup> m<sup>&minus;1</sup>)</label>
+              <input type="number" id="f-rm-n" min="0.1" max="50.0" step="0.1" value="1.5" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Center: Horizontal Filter Press + KPIs + Ruth Linear Plot -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>2. Horizontal Filter Press &amp; Ruth Plot (t/V vs. V)</span>
+            <span class="badge badge-blue">Constant &Delta;P</span>
+          </div>
+
+          <canvas id="filterCanvas" class="sim-canvas-wide" width="540" height="150"></canvas>
+
+          <div class="kpi-strip">
+            <div class="kpi-box primary">
+              <span class="kpi-lbl">Filtration Time (t)</span>
+              <span class="kpi-val" id="f-time-kpi">0.0 s</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Slope K<sub>p</sub>/2</span>
+              <span class="kpi-val-sm" id="f-kp-kpi">0.0 s/m&sup6;</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Intercept B</span>
+              <span class="kpi-val-sm" id="f-b-kpi">0.0 s/m&sup3;</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">Dry Cake Mass</span>
+              <span class="kpi-val-sm" id="f-mass-kpi">0.0 kg</span>
+            </div>
+          </div>
+
+          <canvas id="filterChartCanvas" class="chart-canvas-wide" width="540" height="175"></canvas>
+        </section>
+
+        <!-- Right: Clean Fraction Equations & Substitution -->
+        <section class="panel">
+          <div class="panel-title"><span>3. Ruth Filtration Equation &amp; Substitution</span></div>
+
+          <div class="eq-card-white">
+            <div class="eq-label">Constant-Pressure Filtration Equation</div>
+            <div class="eq-formula" id="f-sym-eq"></div>
+          </div>
+
+          <div class="eq-card-white sub">
+            <div class="eq-label">Constants K<sub>p</sub> &amp; B Substitution</div>
+            <div class="eq-sub" id="f-const-eq"></div>
+          </div>
+
+          <div class="eq-card-white sub">
+            <div class="eq-label">Total Filtration Time (t) Substitution</div>
+            <div class="eq-sub" id="f-num-eq"></div>
+            <div class="regime-note" id="f-note"></div>
+          </div>
+
+          <div class="ref-table">
+            <div class="ref-row"><span class="ref-k">Filtration Time (t)</span><span class="ref-v" id="f-t-time">0.00 s (0.00 min)</span></div>
+            <div class="ref-row"><span class="ref-k">Deposited Dry Cake Mass</span><span class="ref-v" id="f-t-mass">0.00 kg</span></div>
+            <div class="ref-row"><span class="ref-k">Cake vs Medium Resistance</span><span class="ref-v" id="f-t-ratio">0% / 0%</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      Chemical Engineering &bull; Separation Processes 1 Horizontal Simulation Suite (Single Self-Contained HTML File)
+    </footer>
+  </div>
+
+  <script>
+    function frac(top, bot) {
+      return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+    }
+
+    function fmt(n) {
+      if (Math.abs(n) >= 10000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)) {
+        return n.toExponential(2);
+      }
+      return Number(n.toFixed(4)).toString();
+    }
+
+    function bindControl(sliderId, numId, obj, key, cb) {
+      const s = document.getElementById(sliderId);
+      const n = document.getElementById(numId);
+      s.addEventListener("input", () => {
+        obj[key] = parseFloat(s.value);
+        n.value = s.value;
+        cb();
+      });
+      n.addEventListener("input", () => {
+        const v = parseFloat(n.value);
+        if (!isNaN(v) && v > 0) {
+          obj[key] = v;
+          s.value = v;
+          cb();
+        }
+      });
+    }
+
+    // Chapter Tab Switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".module-view").forEach((m) => m.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        updateErgun();
+        updateSettling();
+        updateFiltration();
+      });
+    });
+
+    // =========================================================================
+    // MODULE 1: HORIZONTAL PACKED BED (ERGUN EQUATION)
+    // =========================================================================
+    const ergunState = { u0: 0.60, dp_mm: 5.0, eps: 0.40, L: 2.0, phi: 0.85, rho: 1.2, mu: 0.000018, regime: "Transitional" };
+    const eBedCanvas = document.getElementById("ergunBedCanvas");
+    const eBedCtx = eBedCanvas.getContext("2d");
+    const eChartCanvas = document.getElementById("ergunChartCanvas");
+    const eChartCtx = eChartCanvas.getContext("2d");
+
+    bindControl("e-u0-s", "e-u0-n", ergunState, "u0", updateErgun);
+    bindControl("e-dp-s", "e-dp-n", ergunState, "dp_mm", updateErgun);
+    bindControl("e-eps-s", "e-eps-n", ergunState, "eps", updateErgun);
+    bindControl("e-L-s", "e-L-n", ergunState, "L", updateErgun);
+    bindControl("e-phi-s", "e-phi-n", ergunState, "phi", updateErgun);
+
+    document.getElementById("e-rho-n").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (v > 0) { ergunState.rho = v; updateErgun(); }
+    });
+    document.getElementById("e-mu-n").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (v > 0) { ergunState.mu = v; updateErgun(); }
+    });
+
+    document.querySelectorAll("[data-ergun-fluid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-ergun-fluid]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (btn.dataset.ergunFluid === "air") {
+          ergunState.rho = 1.2; ergunState.mu = 0.000018;
+          document.getElementById("e-rho-n").value = "1.2";
+          document.getElementById("e-mu-n").value = "0.000018";
+        } else if (btn.dataset.ergunFluid === "water") {
+          ergunState.rho = 997.0; ergunState.mu = 0.00089;
+          document.getElementById("e-rho-n").value = "997.0";
+          document.getElementById("e-mu-n").value = "0.00089";
+        }
+        updateErgun();
+      });
+    });
+
+    function calcErgun(u0, dp_mm, eps, L, phi, rho, mu) {
+      const dp = dp_mm / 1000.0;
+      const visc = L * (150 * Math.pow(1 - eps, 2) / Math.pow(eps, 3)) * ((mu * u0) / Math.pow(phi * dp, 2));
+      const iner = L * (1.75 * (1 - eps) / Math.pow(eps, 3)) * ((rho * u0 * u0) / (phi * dp));
+      const total = visc + iner;
+      const rep = (rho * u0 * dp) / (mu * (1 - eps));
+      return { visc, iner, total, rep, dp };
+    }
+
+    let bedParticles = [];
+    const bedTracers = Array.from({ length: 34 }, (_, i) => ({ x: 75 + ((i * 43) % 390), y: 30 + ((i * 29) % 90), p: i * 0.5 }));
+
+    function updateErgun() {
+      const r = calcErgun(ergunState.u0, ergunState.dp_mm, ergunState.eps, ergunState.L, ergunState.phi, ergunState.rho, ergunState.mu);
+      const kpa = r.total / 1000;
+      const bar = r.total / 100000;
+      const vp = r.total > 0 ? (100 * r.visc) / r.total : 0;
+      const ip = r.total > 0 ? (100 * r.iner) / r.total : 0;
+
+      document.getElementById("e-dp-kpa").textContent = `${kpa.toFixed(3)} kPa`;
+      document.getElementById("e-rep-kpi").textContent = r.rep.toFixed(1);
+      document.getElementById("e-grad-kpi").textContent = `${(kpa / ergunState.L).toFixed(3)} kPa/m`;
+      document.getElementById("e-split-kpi").textContent = `${vp.toFixed(0)}% / ${ip.toFixed(0)}%`;
+
+      const badge = document.getElementById("e-badge");
+      const note = document.getElementById("e-regime-note");
+      badge.className = "badge";
+      if (r.rep < 10) {
+        ergunState.regime = "Laminar";
+        badge.classList.add("badge-green");
+        badge.textContent = "Laminar Flow (Re_p < 10)";
+        note.textContent = `Flow Regime: Laminar (Re_p = ${r.rep.toFixed(2)} < 10) — Viscous forces dominate.`;
+      } else if (r.rep <= 1000) {
+        ergunState.regime = "Transitional";
+        badge.classList.add("badge-blue");
+        badge.textContent = "Transitional Flow";
+        note.textContent = `Flow Regime: Transitional (10 <= Re_p = ${r.rep.toFixed(2)} <= 1000) — Both viscous and inertial terms contribute.`;
+      } else {
+        ergunState.regime = "Turbulent";
+        badge.classList.add("badge-amber");
+        badge.textContent = "Turbulent Flow (Re_p > 1000)";
+        note.textContent = `Flow Regime: Turbulent (Re_p = ${r.rep.toFixed(2)} > 1000) — Inertial forces dominate.`;
+      }
+
+      document.getElementById("e-sym-eq").innerHTML =
+        `${frac("&Delta;P", "L")} = ${frac("150 &mu; (1 &minus; &varepsilon;)<sup>2</sup> u<sub>0</sub>", "&varepsilon;<sup>3</sup> d<sub>p</sub><sup>2</sup> &phi;<sup>2</sup>")} + ${frac("1.75 &rho; (1 &minus; &varepsilon;) u<sub>0</sub><sup>2</sup>", "&varepsilon;<sup>3</sup> d<sub>p</sub> &phi;")}`;
+
+      const ome = 1 - ergunState.eps;
+      document.getElementById("e-num-eq").innerHTML =
+        `&Delta;P = ${fmt(ergunState.L)} &middot; [ ${frac(`150 &middot; ${fmt(ergunState.mu)} &middot; (${fmt(ome)})<sup>2</sup> &middot; ${fmt(ergunState.u0)}`, `(${fmt(ergunState.eps)})<sup>3</sup> &middot; (${fmt(r.dp)})<sup>2</sup> &middot; (${fmt(ergunState.phi)})<sup>2</sup>`)} + ${frac(`1.75 &middot; ${fmt(ergunState.rho)} &middot; ${fmt(ome)} &middot; (${fmt(ergunState.u0)})<sup>2</sup>`, `(${fmt(ergunState.eps)})<sup>3</sup> &middot; ${fmt(r.dp)} &middot; ${fmt(ergunState.phi)}`)} ] = <span class="res-red">${kpa.toFixed(4)} kPa</span>`;
+
+      document.getElementById("e-rep-eq").innerHTML =
+        `Re<sub>p</sub> = ${frac(`${fmt(ergunState.rho)} &middot; ${fmt(ergunState.u0)} &middot; ${fmt(r.dp)}`, `${fmt(ergunState.mu)} &middot; (1 &minus; ${fmt(ergunState.eps)})`)} = <span class="res-red">${r.rep.toFixed(2)}</span>`;
+
+      document.getElementById("e-t-u0").textContent = `${ergunState.u0.toFixed(4)} m/s`;
+      document.getElementById("e-t-rep").textContent = r.rep.toFixed(4);
+      document.getElementById("e-t-dp").textContent = `${kpa.toFixed(4)} kPa (${bar.toFixed(5)} bar)`;
+
+      // Horizontal packing box: x=70..470 (w=400), y=24..122 (h=98)
+      bedParticles = [];
+      const rad = Math.max(4, Math.min(11, ergunState.dp_mm * 0.55));
+      const cnt = Math.min(260, Math.max(25, Math.floor((400 * 98 * (1 - ergunState.eps) * 0.72) / (Math.PI * rad * rad))));
+      let seed = 42;
+      for (let i = 0; i < cnt; i++) {
+        seed = (seed * 16807) % 2147483647;
+        const rx = (seed - 1) / 2147483646;
+        seed = (seed * 16807) % 2147483647;
+        const ry = (seed - 1) / 2147483646;
+        bedParticles.push({ x: 70 + rad + rx * (400 - 2 * rad), y: 24 + rad + ry * (98 - 2 * rad), r: rad });
+      }
+
+      // Draw Ergun Chart
+      const w = eChartCanvas.width, h = eChartCanvas.height;
+      eChartCtx.clearRect(0, 0, w, h);
+      const uMax = Math.max(2.0, ergunState.u0 * 1.4);
+      let yMax = 0.01;
+      const pts = [];
+      for (let i = 0; i <= 50; i++) {
+        const u = (uMax * i) / 50;
+        const val = calcErgun(u, ergunState.dp_mm, ergunState.eps, ergunState.L, ergunState.phi, ergunState.rho, ergunState.mu).total / 1000;
+        if (val > yMax) yMax = val;
+        pts.push({ u, val });
+      }
+      eChartCtx.strokeStyle = "#334155";
+      eChartCtx.beginPath();
+      eChartCtx.moveTo(52, 12); eChartCtx.lineTo(52, h - 22); eChartCtx.lineTo(w - 16, h - 22);
+      eChartCtx.stroke();
+      eChartCtx.fillStyle = "#94a3b8"; eChartCtx.font = "11px sans-serif";
+      eChartCtx.fillText(`${yMax.toFixed(2)} kPa`, 4, 20);
+      eChartCtx.fillText("u0 = 0", 52, h - 7);
+      eChartCtx.fillText(`u0 = ${uMax.toFixed(1)} m/s`, w - 78, h - 7);
+
+      eChartCtx.strokeStyle = "#38bdf8"; eChartCtx.lineWidth = 2.4;
+      eChartCtx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = 52 + (p.u / uMax) * (w - 68);
+        const y = h - 22 - (p.val / yMax) * (h - 34);
+        if (idx === 0) eChartCtx.moveTo(x, y); else eChartCtx.lineTo(x, y);
+      });
+      eChartCtx.stroke();
+      const cx = 52 + (ergunState.u0 / uMax) * (w - 68);
+      const cy = h - 22 - (kpa / yMax) * (h - 34);
+      eChartCtx.fillStyle = "#ef4444";
+      eChartCtx.beginPath(); eChartCtx.arc(cx, cy, 5, 0, Math.PI * 2); eChartCtx.fill();
+    }
+
+    // =========================================================================
+    // MODULE 2: TERMINAL SETTLING VELOCITY (HORIZONTAL CLARIFIER)
+    // =========================================================================
+    const settleState = { dp_um: 150, rhop: 2650, rhof: 997, mu: 0.00089, H: 1.5, vt: 0.018 };
+    const sCanvas = document.getElementById("settleCanvas");
+    const sCtx = sCanvas.getContext("2d");
+    const sChartCanvas = document.getElementById("settleChartCanvas");
+    const sChartCtx = sChartCanvas.getContext("2d");
+
+    bindControl("s-dp-s", "s-dp-n", settleState, "dp_um", updateSettling);
+    bindControl("s-rhop-s", "s-rhop-n", settleState, "rhop", updateSettling);
+    bindControl("s-rhof-s", "s-rhof-n", settleState, "rhof", updateSettling);
+    bindControl("s-mu-s", "s-mu-n", settleState, "mu", updateSettling);
+    bindControl("s-H-s", "s-H-n", settleState, "H", updateSettling);
+
+    document.querySelectorAll("[data-settle-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-settle-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (btn.dataset.settlePreset === "sand-water") {
+          Object.assign(settleState, { dp_um: 150, rhop: 2650, rhof: 997, mu: 0.00089 });
+        } else if (btn.dataset.settlePreset === "dust-air") {
+          Object.assign(settleState, { dp_um: 40, rhop: 2200, rhof: 1.2, mu: 0.000018 });
+        }
+        document.getElementById("s-dp-n").value = document.getElementById("s-dp-s").value = settleState.dp_um;
+        document.getElementById("s-rhop-n").value = document.getElementById("s-rhop-s").value = settleState.rhop;
+        document.getElementById("s-rhof-n").value = document.getElementById("s-rhof-s").value = settleState.rhof;
+        document.getElementById("s-mu-n").value = document.getElementById("s-mu-s").value = settleState.mu;
+        updateSettling();
+      });
+    });
+
+    function calcSettling(dp_um, rhop, rhof, mu) {
+      const g = 9.81;
+      const dp = dp_um * 1e-6;
+      const drho = Math.max(1, rhop - rhof);
+      let vt = (g * dp * dp * drho) / (18 * mu);
+      let rep = (rhof * vt * dp) / mu;
+      let cd = rep > 0 ? 24 / rep : 24;
+      for (let i = 0; i < 30; i++) {
+        rep = Math.max(1e-8, (rhof * vt * dp) / mu);
+        if (rep < 1000) {
+          cd = (24 / rep) * (1 + 0.15 * Math.pow(rep, 0.687));
+        } else {
+          cd = 0.44;
+        }
+        vt = Math.sqrt((4 * g * dp * drho) / (3 * cd * rhof));
+      }
+      rep = (rhof * vt * dp) / mu;
+      return { vt, rep, cd, dp, drho, g };
+    }
+
+    const clarifierParticles = Array.from({ length: 22 }, (_, i) => ({
+      t: (i * 0.045) % 1,
+      y0: 26 + (i % 5) * 14
+    }));
+
+    function updateSettling() {
+      const r = calcSettling(settleState.dp_um, settleState.rhop, settleState.rhof, settleState.mu);
+      settleState.vt = r.vt;
+      const tSettle = settleState.H / Math.max(1e-7, r.vt);
+
+      document.getElementById("s-vt-kpi").textContent = `${r.vt.toFixed(4)} m/s`;
+      document.getElementById("s-rep-kpi").textContent = r.rep.toFixed(2);
+      document.getElementById("s-cd-kpi").textContent = r.cd.toFixed(2);
+      document.getElementById("s-time-kpi").textContent = `${tSettle.toFixed(1)} s`;
+
+      const badge = document.getElementById("s-badge");
+      const note = document.getElementById("s-regime-note");
+      badge.className = "badge";
+      if (r.rep < 1) {
+        badge.classList.add("badge-green");
+        badge.textContent = "Stokes Law Regime (Re_p < 1)";
+        note.textContent = `Regime: Stokes Law (Re_p = ${r.rep.toFixed(3)} < 1) — Viscous drag dominates (C_D = 24 / Re_p).`;
+      } else if (r.rep <= 1000) {
+        badge.classList.add("badge-blue");
+        badge.textContent = "Intermediate Drag Regime";
+        note.textContent = `Regime: Intermediate (1 <= Re_p = ${r.rep.toFixed(2)} <= 1000) — Schiller-Naumann drag correlation.`;
+      } else {
+        badge.classList.add("badge-amber");
+        badge.textContent = "Newton Drag Regime (Re_p > 1000)";
+        note.textContent = `Regime: Newton Law (Re_p = ${r.rep.toFixed(1)} > 1000) — Turbulent inertial drag (C_D ≈ 0.44).`;
+      }
+
+      document.getElementById("s-sym-eq").innerHTML = r.rep < 1
+        ? `v<sub>t</sub> = ${frac("g &middot; d<sub>p</sub><sup>2</sup> &middot; (&rho;<sub>p</sub> &minus; &rho;<sub>f</sub>)", "18 &middot; &mu;")}`
+        : `v<sub>t</sub> = &radic;${frac("4 &middot; g &middot; d<sub>p</sub> &middot; (&rho;<sub>p</sub> &minus; &rho;<sub>f</sub>)", "3 &middot; C<sub>D</sub> &middot; &rho;<sub>f</sub>")}`;
+
+      document.getElementById("s-num-eq").innerHTML = r.rep < 1
+        ? `v<sub>t</sub> = ${frac(`9.81 &middot; (${fmt(r.dp)})<sup>2</sup> &middot; (${fmt(settleState.rhop)} &minus; ${fmt(settleState.rhof)})`, `18 &middot; ${fmt(settleState.mu)}`)} = <span class="res-red">${r.vt.toFixed(5)} m/s</span>`
+        : `v<sub>t</sub> = &radic;${frac(`4 &middot; 9.81 &middot; ${fmt(r.dp)} &middot; ${fmt(r.drho)}`, `3 &middot; ${r.cd.toFixed(2)} &middot; ${fmt(settleState.rhof)}`)} = <span class="res-red">${r.vt.toFixed(5)} m/s</span>`;
+
+      document.getElementById("s-rep-eq").innerHTML =
+        `Re<sub>p</sub> = ${frac(`${fmt(settleState.rhof)} &middot; ${fmt(r.vt)} &middot; ${fmt(r.dp)}`, `${fmt(settleState.mu)}`)} = <span class="res-red">${r.rep.toFixed(3)}</span>`;
+
+      document.getElementById("s-t-vt").textContent = `${r.vt.toFixed(5)} m/s (${(r.vt * 100).toFixed(2)} cm/s)`;
+      document.getElementById("s-t-rep").textContent = r.rep.toFixed(3);
+      document.getElementById("s-t-time").textContent = `${tSettle.toFixed(2)} s`;
+
+      // Draw Settling Chart
+      const w = sChartCanvas.width, h = sChartCanvas.height;
+      sChartCtx.clearRect(0, 0, w, h);
+      const dMax = Math.max(500, settleState.dp_um * 1.4);
+      let yMax = 0.001;
+      const pts = [];
+      for (let i = 0; i <= 50; i++) {
+        const d = (dMax * i) / 50;
+        const val = d > 0 ? calcSettling(d, settleState.rhop, settleState.rhof, settleState.mu).vt : 0;
+        if (val > yMax) yMax = val;
+        pts.push({ d, val });
+      }
+      sChartCtx.strokeStyle = "#334155";
+      sChartCtx.beginPath();
+      sChartCtx.moveTo(52, 12); sChartCtx.lineTo(52, h - 22); sChartCtx.lineTo(w - 16, h - 22);
+      sChartCtx.stroke();
+      sChartCtx.fillStyle = "#94a3b8"; sChartCtx.font = "11px sans-serif";
+      sChartCtx.fillText(`${yMax.toFixed(3)} m/s`, 4, 20);
+      sChartCtx.fillText("dp = 0", 52, h - 7);
+      sChartCtx.fillText(`dp = ${dMax.toFixed(0)} μm`, w - 82, h - 7);
+
+      sChartCtx.strokeStyle = "#22c55e"; sChartCtx.lineWidth = 2.4;
+      sChartCtx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = 52 + (p.d / dMax) * (w - 68);
+        const y = h - 22 - (p.val / yMax) * (h - 34);
+        if (idx === 0) sChartCtx.moveTo(x, y); else sChartCtx.lineTo(x, y);
+      });
+      sChartCtx.stroke();
+      const cx = 52 + (settleState.dp_um / dMax) * (w - 68);
+      const cy = h - 22 - (r.vt / yMax) * (h - 34);
+      sChartCtx.fillStyle = "#ef4444";
+      sChartCtx.beginPath(); sChartCtx.arc(cx, cy, 5, 0, Math.PI * 2); sChartCtx.fill();
+    }
+
+    // =========================================================================
+    // MODULE 3: CONSTANT-PRESSURE CAKE FILTRATION (HORIZONTAL FILTER PRESS)
+    // =========================================================================
+    const filterState = { dp_kpa: 200, A: 0.50, V: 1.20, alpha_e10: 8.5, cs: 25, mu: 0.001, rm_e10: 1.5 };
+    const fCanvas = document.getElementById("filterCanvas");
+    const fCtx = fCanvas.getContext("2d");
+    const fChartCanvas = document.getElementById("filterChartCanvas");
+    const fChartCtx = fChartCanvas.getContext("2d");
+
+    bindControl("f-dp-s", "f-dp-n", filterState, "dp_kpa", updateFiltration);
+    bindControl("f-A-s", "f-A-n", filterState, "A", updateFiltration);
+    bindControl("f-V-s", "f-V-n", filterState, "V", updateFiltration);
+    bindControl("f-alpha-s", "f-alpha-n", filterState, "alpha_e10", updateFiltration);
+    bindControl("f-cs-s", "f-cs-n", filterState, "cs", updateFiltration);
+
+    document.getElementById("f-mu-n").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (v > 0) { filterState.mu = v; updateFiltration(); }
+    });
+    document.getElementById("f-rm-n").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (v > 0) { filterState.rm_e10 = v; updateFiltration(); }
+    });
+
+    function updateFiltration() {
+      const dP = filterState.dp_kpa * 1000;
+      const alpha = filterState.alpha_e10 * 1e10;
+      const Rm = filterState.rm_e10 * 1e10;
+      const A = filterState.A;
+      const V = filterState.V;
+      const mu = filterState.mu;
+      const cs = filterState.cs;
+
+      const Kp = (mu * alpha * cs) / (A * A * dP);
+      const B = (mu * Rm) / (A * dP);
+      const t = (Kp / 2) * V * V + B * V;
+      const cakeMass = cs * V;
+      const cakeTerm = (Kp / 2) * V * V;
+      const medTerm = B * V;
+      const cakePct = t > 0 ? (100 * cakeTerm) / t : 0;
+      const medPct = t > 0 ? (100 * medTerm) / t : 0;
+
+      document.getElementById("f-time-kpi").textContent = `${t.toFixed(1)} s (${(t / 60).toFixed(2)} min)`;
+      document.getElementById("f-kp-kpi").textContent = `${(Kp / 2).toFixed(2)} s/m⁶`;
+      document.getElementById("f-b-kpi").textContent = `${B.toFixed(2)} s/m³`;
+      document.getElementById("f-mass-kpi").textContent = `${cakeMass.toFixed(1)} kg`;
+
+      document.getElementById("f-sym-eq").innerHTML =
+        `${frac("t", "V")} = ${frac("K<sub>p</sub>", "2")} &middot; V + B &nbsp;&rArr;&nbsp; t = ${frac("&mu; &middot; &alpha; &middot; c<sub>s</sub>", "2 &middot; A<sup>2</sup> &middot; (&minus;&Delta;P)")} &middot; V<sup>2</sup> + ${frac("&mu; &middot; R<sub>m</sub>", "A &middot; (&minus;&Delta;P)")} &middot; V`;
+
+      document.getElementById("f-const-eq").innerHTML =
+        `K<sub>p</sub> = ${frac(`${fmt(mu)} &middot; ${fmt(alpha)} &middot; ${fmt(cs)}`, `(${fmt(A)})<sup>2</sup> &middot; ${fmt(dP)}`)} = <span class="res-red">${Kp.toFixed(2)} s/m<sup>6</sup></span> &nbsp;|&nbsp; B = ${frac(`${fmt(mu)} &middot; ${fmt(Rm)}`, `${fmt(A)} &middot; ${fmt(dP)}`)} = <span class="res-red">${B.toFixed(2)} s/m<sup>3</sup></span>`;
+
+      document.getElementById("f-num-eq").innerHTML =
+        `t = ${frac(Kp.toFixed(2), "2")} &middot; (${fmt(V)})<sup>2</sup> + ${B.toFixed(2)} &middot; ${fmt(V)} = <span class="res-red">${t.toFixed(2)} s</span> (${(t / 60).toFixed(2)} min)`;
+
+      document.getElementById("f-note").textContent =
+        `Cake resistance accounts for ${cakePct.toFixed(1)}% of filtration time, while filter medium accounts for ${medPct.toFixed(1)}%.`;
+
+      document.getElementById("f-t-time").textContent = `${t.toFixed(2)} s (${(t / 60).toFixed(2)} min)`;
+      document.getElementById("f-t-mass").textContent = `${cakeMass.toFixed(2)} kg`;
+      document.getElementById("f-t-ratio").textContent = `${cakePct.toFixed(1)}% / ${medPct.toFixed(1)}%`;
+
+      // Draw Ruth Linear Plot
+      const w = fChartCanvas.width, h = fChartCanvas.height;
+      fChartCtx.clearRect(0, 0, w, h);
+      const vMax = Math.max(2.0, V * 1.4);
+      const yMax = Math.max(1, (Kp / 2) * vMax + B);
+
+      fChartCtx.strokeStyle = "#334155";
+      fChartCtx.beginPath();
+      fChartCtx.moveTo(54, 12); fChartCtx.lineTo(54, h - 22); fChartCtx.lineTo(w - 16, h - 22);
+      fChartCtx.stroke();
+      fChartCtx.fillStyle = "#94a3b8"; fChartCtx.font = "11px sans-serif";
+      fChartCtx.fillText(`t/V: ${yMax.toFixed(1)}`, 4, 20);
+      fChartCtx.fillText("V = 0", 54, h - 7);
+      fChartCtx.fillText(`V = ${vMax.toFixed(1)} m³`, w - 76, h - 7);
+
+      fChartCtx.strokeStyle = "#f59e0b"; fChartCtx.lineWidth = 2.4;
+      fChartCtx.beginPath();
+      const y0 = h - 22 - (B / yMax) * (h - 34);
+      const y1 = h - 22 - (((Kp / 2) * vMax + B) / yMax) * (h - 34);
+      fChartCtx.moveTo(54, y0); fChartCtx.lineTo(w - 16, y1);
+      fChartCtx.stroke();
+
+      const cx = 54 + (V / vMax) * (w - 70);
+      const cy = h - 22 - (((Kp / 2) * V + B) / yMax) * (h - 34);
+      fChartCtx.fillStyle = "#ef4444";
+      fChartCtx.beginPath(); fChartCtx.arc(cx, cy, 5, 0, Math.PI * 2); fChartCtx.fill();
+    }
+
+    // Unified Horizontal Animation Loop for All 3 Canvases (540 x 150)
+    function animateAll(time) {
+      // 1. Horizontal Packed Bed Column (Flow Left -> Right)
+      eBedCtx.clearRect(0, 0, 540, 150);
+      eBedCtx.fillStyle = "rgba(56, 189, 248, 0.08)";
+      eBedCtx.fillRect(70, 24, 400, 98);
+      eBedCtx.strokeStyle = "#64748b"; eBedCtx.lineWidth = 2;
+      eBedCtx.strokeRect(70, 24, 400, 98);
+
+      eBedCtx.fillStyle = "#94a3b8"; eBedCtx.font = "11px sans-serif";
+      eBedCtx.fillText("Inlet P1 →", 8, 76);
+      eBedCtx.fillText("→ Outlet P2", 476, 76);
+      eBedCtx.fillText(`Bed Length L = ${ergunState.L.toFixed(1)} m`, 220, 140);
+
+      bedParticles.forEach((p) => {
+        eBedCtx.fillStyle = "#d97706"; eBedCtx.beginPath(); eBedCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); eBedCtx.fill();
+      });
+
+      const spd = Math.min(6.5, 0.7 + ergunState.u0 * 2.5);
+      const jit = ergunState.regime === "Turbulent" ? 2.4 : ergunState.regime === "Transitional" ? 1.1 : 0.2;
+      eBedCtx.fillStyle = "#38bdf8";
+      bedTracers.forEach((tr) => {
+        tr.x += spd; if (tr.x > 466) tr.x = 74;
+        eBedCtx.beginPath(); eBedCtx.arc(tr.x, tr.y + Math.sin(time * 0.012 + tr.p) * jit, 2.3, 0, Math.PI * 2); eBedCtx.fill();
+      });
+
+      // 2. Horizontal Settling Basin / Clarifier (Flow Left -> Right while settling downward)
+      sCtx.clearRect(0, 0, 540, 150);
+      sCtx.fillStyle = "rgba(34, 197, 94, 0.08)";
+      sCtx.fillRect(70, 20, 400, 106);
+      sCtx.strokeStyle = "#64748b"; sCtx.lineWidth = 2;
+      sCtx.strokeRect(70, 20, 400, 106);
+      // Sludge bed at bottom
+      sCtx.fillStyle = "rgba(217, 119, 6, 0.35)";
+      sCtx.fillRect(71, 114, 398, 11);
+
+      sCtx.fillStyle = "#94a3b8"; sCtx.font = "11px sans-serif";
+      sCtx.fillText("Feed →", 16, 52);
+      sCtx.fillText("→ Overflow", 476, 44);
+      sCtx.fillText(`Depth H = ${settleState.H.toFixed(1)} m (Sludge Zone)`, 185, 142);
+
+      const fallFactor = Math.min(1.6, Math.max(0.25, settleState.vt * 12));
+      const pRad = Math.max(3, Math.min(7, Math.sqrt(settleState.dp_um) * 0.24));
+      sCtx.fillStyle = "#f59e0b";
+      clarifierParticles.forEach((cp) => {
+        cp.t += 0.0045;
+        if (cp.t > 1) cp.t = 0;
+        const px = 75 + cp.t * 390;
+        const py = Math.min(112, cp.y0 + cp.t * 88 * fallFactor);
+        sCtx.beginPath(); sCtx.arc(px, py, pRad, 0, Math.PI * 2); sCtx.fill();
+      });
+
+      // 3. Horizontal Filter Press (Slurry Left -> Cake -> Septum -> Filtrate Right)
+      fCtx.clearRect(0, 0, 540, 150);
+      fCtx.strokeStyle = "#64748b"; fCtx.lineWidth = 2;
+      fCtx.strokeRect(70, 22, 400, 102);
+
+      // Slurry chamber
+      fCtx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      fCtx.fillRect(71, 23, 240, 100);
+
+      // Cake buildup on left side of vertical filter medium
+      const cakeW = Math.min(115, 14 + (filterState.cs * filterState.V) * 0.35);
+      fCtx.fillStyle = "#b45309";
+      fCtx.fillRect(311 - cakeW, 23, cakeW, 100);
+
+      // Vertical filter cloth / medium
+      fCtx.fillStyle = "#e2e8f0";
+      fCtx.fillRect(311, 22, 8, 102);
+
+      // Filtrate droplets moving right
+      fCtx.fillStyle = "#38bdf8";
+      for (let d = 0; d < 6; d++) {
+        const dx = 330 + ((time * 0.11 + d * 24) % 134);
+        fCtx.beginPath(); fCtx.arc(dx, 36 + d * 15, 2.5, 0, Math.PI * 2); fCtx.fill();
+      }
+
+      fCtx.fillStyle = "#94a3b8"; fCtx.font = "11px sans-serif";
+      fCtx.fillText("Slurry →", 14, 76);
+      fCtx.fillText("→ Filtrate", 476, 76);
+      fCtx.fillText(`Cake Buildup (${(filterState.cs * filterState.V).toFixed(1)} kg) | Filter Medium`, 175, 141);
+
+      requestAnimationFrame(animateAll);
+    }
+
+    updateErgun();
+    updateSettling();
+    updateFiltration();
+    requestAnimationFrame(animateAll);
+  </script>
+</body>
+</html>
