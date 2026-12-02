@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Packed Bed Simulator | Ergun Equation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>Packed Bed Simulator</h1>
+      <p>Ergun Equation &amp; Flow Regime Analyzer</p>
+    </header>
+
+    <!-- Live Column & Regime Display -->
+    <section class="card visual-card">
+      <div class="status-bar">
+        <div id="regime-badge" class="badge badge-transitional">
+          Transitional Flow
+        </div>
+        <div class="re-pill">
+          Re<sub>p</sub> = <strong id="rep-value">0.0</strong>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <div class="canvas-wrapper">
+          <canvas id="bedCanvas" width="220" height="320"></canvas>
+          <div class="pressure-tags">
+            <span class="p-out">Outlet P<sub>2</sub></span>
+            <span class="p-in">Inlet P<sub>1</sub></span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box highlight">
+            <span class="metric-label">Total Pressure Drop (&Delta;P)</span>
+            <span class="metric-value" id="dp-kpa">0.000 kPa</span>
+            <span class="metric-sub" id="dp-pa">0.0 Pa</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Pressure Gradient (&Delta;P/L)</span>
+            <span class="metric-value-sm" id="dp-grad">0.00 kPa/m</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Viscous Term (Laminar)</span>
+            <span class="metric-value-sm" id="visc-val">0.0 Pa (0%)</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Inertial Term (Turbulent)</span>
+            <span class="metric-value-sm" id="iner-val">0.0 Pa (0%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Viscous vs Inertial Contribution Bar -->
+      <div class="split-bar-wrapper">
+        <div class="split-labels">
+          <span>Viscous: <strong id="visc-pct">0%</strong></span>
+          <span>Inertial: <strong id="iner-pct">0%</strong></span>
+        </div>
+        <div class="split-bar">
+          <div id="visc-bar" class="bar-visc" style="width: 50%"></div>
+          <div id="iner-bar" class="bar-iner" style="width: 50%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pressure Drop Curve -->
+    <section class="card chart-card">
+      <h2>Pressure Drop Curve (&Delta;P vs. u<sub>0</sub>)</h2>
+      <canvas id="chartCanvas" width="360" height="190"></canvas>
+    </section>
+
+    <!-- Operating Parameters Controls -->
+    <section class="card controls-card">
+      <h2>Operating &amp; Packing Parameters</h2>
+
+      <div class="preset-row">
+        <button type="button" class="preset-btn active" data-fluid="air">Air (25&deg;C)</button>
+        <button type="button" class="preset-btn" data-fluid="water">Water (25&deg;C)</button>
+        <button type="button" class="preset-btn" data-fluid="custom">Custom Fluid</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="u0-num">Superficial Velocity u<sub>0</sub> (m/s)</label>
+          <input type="number" id="u0-num" min="0.01" max="3.0" step="0.01" value="0.60" />
+        </div>
+        <input type="range" id="u0-slider" min="0.01" max="3.0" step="0.01" value="0.60" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="dp-num">Particle Diameter d<sub>p</sub> (mm)</label>
+          <input type="number" id="dp-num" min="0.5" max="25.0" step="0.1" value="5.0" />
+        </div>
+        <input type="range" id="dp-slider" min="0.5" max="25.0" step="0.1" value="5.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="eps-num">Void Fraction / Porosity &varepsilon; (-)</label>
+          <input type="number" id="eps-num" min="0.25" max="0.65" step="0.01" value="0.40" />
+        </div>
+        <input type="range" id="eps-slider" min="0.25" max="0.65" step="0.01" value="0.40" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="L-num">Bed Height L (m)</label>
+          <input type="number" id="L-num" min="0.2" max="6.0" step="0.1" value="2.0" />
+        </div>
+        <input type="range" id="L-slider" min="0.2" max="6.0" step="0.1" value="2.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="phi-num">Particle Sphericity &phi; (-)</label>
+          <input type="number" id="phi-num" min="0.50" max="1.00" step="0.01" value="0.85" />
+        </div>
+        <input type="range" id="phi-slider" min="0.50" max="1.00" step="0.01" value="0.85" />
+      </div>
+
+      <div class="two-col">
+        <div class="control-group">
+          <label for="rho-num">Fluid Density &rho; (kg/m&sup3;)</label>
+          <input type="number" id="rho-num" min="0.1" max="5000" step="0.1" value="1.2" />
+        </div>
+        <div class="control-group">
+          <label for="mu-num">Viscosity &mu; (Pa&middot;s)</label>
+          <input type="number" id="mu-num" min="0.000001" max="1.0" step="0.000001" value="0.000018" />
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>Chemical Separation Processes 1 &bull; Ergun Equation Model</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
