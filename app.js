@@ -1,4 +1,4 @@
-// Packed Bed Pressure Drop & Flow Regime Simulator (Ergun Equation)
+// Packed Bed Pressure Drop & Flow Regime Simulator (Ergun & Reynolds)
 
 const state = {
   u0: 0.60,
@@ -11,13 +11,11 @@ const state = {
   regime: "Transitional"
 };
 
-// Elements
 const bedCanvas = document.getElementById("bedCanvas");
 const bedCtx = bedCanvas.getContext("2d");
 const chartCanvas = document.getElementById("chartCanvas");
 const chartCtx = chartCanvas.getContext("2d");
 
-// Bind slider <-> number inputs
 function bindPair(sliderId, numId, key) {
   const slider = document.getElementById(sliderId);
   const num = document.getElementById(numId);
@@ -96,7 +94,7 @@ function computeErgun(u0, dp_mm, eps, L, phi, rho, mu) {
   const inertial = L * (1.75 * (1 - eps) / Math.pow(eps, 3)) * ((rho * u0 * u0) / (phi * dp));
   const total = viscous + inertial;
   const rep = (rho * u0 * dp) / (mu * (1 - eps));
-  return { viscous, inertial, total, rep };
+  return { viscous, inertial, total, rep, dp };
 }
 
 let particles = [];
@@ -147,20 +145,32 @@ function updateSimulation() {
   document.getElementById("rep-value").textContent = res.rep.toFixed(1);
 
   const badge = document.getElementById("regime-badge");
+  const regimeExp = document.getElementById("regime-explanation");
   badge.className = "badge";
+
   if (res.rep < 10) {
     state.regime = "Laminar";
     badge.classList.add("badge-laminar");
     badge.textContent = "Laminar Flow (Rep < 10)";
+    regimeExp.textContent = `Since Re_p = ${res.rep.toFixed(2)} < 10, flow regime is Laminar (viscous forces dominate).`;
   } else if (res.rep <= 1000) {
     state.regime = "Transitional";
     badge.classList.add("badge-transitional");
     badge.textContent = "Transitional Flow";
+    regimeExp.textContent = `Since 10 <= Re_p (${res.rep.toFixed(2)}) <= 1000, flow regime is Transitional (both viscous and inertial terms matter).`;
   } else {
     state.regime = "Turbulent";
     badge.classList.add("badge-turbulent");
     badge.textContent = "Turbulent Flow (Rep > 1000)";
+    regimeExp.textContent = `Since Re_p = ${res.rep.toFixed(2)} > 1000, flow regime is Turbulent (inertial forces dominate).`;
   }
+
+  document.getElementById("rep-substitution").textContent =
+    `Re_p = (${state.rho} × ${state.u0} × ${res.dp.toExponential(3)}) / (${state.mu.toExponential(2)} × (1 - ${state.eps})) = ${res.rep.toFixed(2)}`;
+
+  document.getElementById("ergun-substitution").textContent =
+    `ΔP = ${state.L} × [150 × (1 - ${state.eps})² / ${state.eps}³ × (${state.mu.toExponential(2)} × ${state.u0}) / (${state.phi} × ${res.dp.toExponential(3)})² ` +
+    `+ 1.75 × (1 - ${state.eps}) / ${state.eps}³ × (${state.rho} × ${state.u0}²) / (${state.phi} × ${res.dp.toExponential(3)})] = ${res.total.toFixed(1)} Pa (${(res.total / 1000).toFixed(3)} kPa)`;
 
   regeneratePacking();
   drawChart();
@@ -188,7 +198,6 @@ function drawChart() {
     points.push({ u, kpa });
   }
 
-  // Grid & Axes
   chartCtx.strokeStyle = "#334155";
   chartCtx.lineWidth = 1;
   chartCtx.beginPath();
@@ -204,7 +213,6 @@ function drawChart() {
   chartCtx.fillText("0 m/s", padL, h - 8);
   chartCtx.fillText(`${uMax.toFixed(1)} m/s`, w - 52, h - 8);
 
-  // Curve
   chartCtx.strokeStyle = "#38bdf8";
   chartCtx.lineWidth = 2.4;
   chartCtx.beginPath();
@@ -216,7 +224,6 @@ function drawChart() {
   });
   chartCtx.stroke();
 
-  // Operating Point
   const cur = computeErgun(state.u0, state.dp_mm, state.eps, state.L, state.phi, state.rho, state.mu).total / 1000;
   const cx = padL + (state.u0 / uMax) * plotW;
   const cy = padT + plotH - (cur / yMax) * plotH;
@@ -234,24 +241,20 @@ function animateBed(time) {
 
   const colX = 36, colY = 34, colW = 148, colH = 252;
 
-  // Pressure gradient background inside column
   const grad = bedCtx.createLinearGradient(0, colY + colH, 0, colY);
   grad.addColorStop(0, "rgba(239, 68, 68, 0.25)");
   grad.addColorStop(1, "rgba(56, 189, 248, 0.12)");
   bedCtx.fillStyle = grad;
   bedCtx.fillRect(colX, colY, colW, colH);
 
-  // Column walls
   bedCtx.strokeStyle = "#64748b";
   bedCtx.lineWidth = 2.5;
   bedCtx.strokeRect(colX, colY, colW, colH);
 
-  // Height label
   bedCtx.fillStyle = "#94a3b8";
   bedCtx.font = "11px sans-serif";
   bedCtx.fillText(`L=${state.L.toFixed(1)}m`, 2, colY + colH / 2);
 
-  // Packing particles
   particles.forEach((p) => {
     bedCtx.fillStyle = "#d97706";
     bedCtx.strokeStyle = "#78350f";
@@ -262,7 +265,6 @@ function animateBed(time) {
     bedCtx.stroke();
   });
 
-  // Animated upward fluid tracers
   const speed = Math.min(5.5, 0.5 + state.u0 * 2.2);
   const jitter = state.regime === "Turbulent" ? 2.4 : state.regime === "Transitional" ? 1.1 : 0.2;
 
@@ -276,7 +278,6 @@ function animateBed(time) {
     bedCtx.fill();
   });
 
-  // Inlet & Outlet arrows
   bedCtx.strokeStyle = "#38bdf8";
   bedCtx.lineWidth = 2;
   bedCtx.beginPath();

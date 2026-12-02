@@ -6,14 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Packed Bed Simulator | Ergun Equation</title>
+  <title>Packed Bed Simulator | Ergun &amp; Reynolds</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-container">
     <header class="app-header">
       <h1>Packed Bed Simulator</h1>
-      <p>Ergun Equation &amp; Flow Regime Analyzer</p>
+      <p>Ergun Equation, Reynolds Number &amp; Flow Regime</p>
     </header>
 
     <!-- Live Column & Regime Display -->
@@ -70,6 +70,24 @@
           <div id="visc-bar" class="bar-visc" style="width: 50%"></div>
           <div id="iner-bar" class="bar-iner" style="width: 50%"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- Step-by-Step Substitution Card -->
+    <section class="card calc-card">
+      <h2>Step-by-Step Substitution &amp; Flow Regime</h2>
+
+      <div class="sub-block">
+        <div class="sub-title">1. Reynolds Number (Re<sub>p</sub>) &amp; Flow Regime</div>
+        <div class="formula-line">Re<sub>p</sub> = (&rho; &middot; u<sub>0</sub> &middot; d<sub>p</sub>) / [&mu; &middot; (1 &minus; &varepsilon;)]</div>
+        <div id="rep-substitution" class="sub-text"></div>
+        <div id="regime-explanation" class="regime-note"></div>
+      </div>
+
+      <div class="sub-block">
+        <div class="sub-title">2. Ergun Equation Substitution (&Delta;P)</div>
+        <div class="formula-line">&Delta;P/L = 150[(1&minus;&varepsilon;)&sup2;/&varepsilon;&sup3;][&mu;u<sub>0</sub>/(&phi;d<sub>p</sub>)&sup2;] + 1.75[(1&minus;&varepsilon;)/&varepsilon;&sup3;][&rho;u<sub>0</sub>&sup2;/(&phi;d<sub>p</sub>)]</div>
+        <div id="ergun-substitution" class="sub-text"></div>
       </div>
     </section>
 

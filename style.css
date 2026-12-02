@@ -21,7 +21,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   padding: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .app-container {
@@ -210,6 +210,50 @@ body {
 .bar-iner {
   background: var(--iner);
   transition: width 0.2s ease;
+}
+
+.sub-block {
+  background: #0f172a;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.sub-block:last-child {
+  margin-bottom: 0;
+}
+
+.sub-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.formula-line {
+  font-size: 0.78rem;
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.1);
+  padding: 5px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  overflow-x: auto;
+}
+
+.sub-text {
+  font-size: 0.79rem;
+  color: #cbd5e1;
+  word-break: break-word;
+}
+
+.regime-note {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f8fafc;
+  padding-top: 6px;
+  border-top: 1px dashed var(--card-border);
 }
 
 #chartCanvas {
