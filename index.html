@@ -5,28 +5,482 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#07132b" />
   <title>Packed Bed Simulator | Ergun &amp; Reynolds</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg: #07132b;
+      --card: #112240;
+      --card-inner: #0a192f;
+      --border: #233554;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --visc: #22c55e;
+      --iner: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #050d1e 0%, #0b1d3a 100%);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-header {
+      text-align: center;
+      padding: 8px 6px;
+    }
+
+    .app-header h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .app-header p {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #f1f5f9;
+    }
+
+    .card h3 {
+      font-size: 0.9rem;
+      margin: 12px 0 6px;
+      color: #e2e8f0;
+    }
+
+    .top-regime-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .regime-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .regime-laminar {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .regime-transitional {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .regime-turbulent {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .fluid-type-pill {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .eq-showcase {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      border: 2px solid #cbd5e1;
+    }
+
+    .eq-showcase.sub-showcase {
+      background: #f8fafc;
+      border-width: 1px;
+    }
+
+    .eq-caption-sm {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .eq-sub-caption {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #475569;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .eq-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .eq-row-sub {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.15;
+    }
+
+    .frac-top {
+      border-bottom: 1.5px solid #0f172a;
+      padding: 0 4px 2px 4px;
+      white-space: nowrap;
+    }
+
+    .frac-bot {
+      padding: 2px 4px 0 4px;
+      white-space: nowrap;
+    }
+
+    .math-sym {
+      margin: 0 3px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .math-res {
+      font-weight: 800;
+      color: #b91c1c;
+    }
+
+    .regime-summary-line {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .summary-table {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .table-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+    }
+
+    .table-row:last-child {
+      border-bottom: none;
+    }
+
+    .t-label {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .t-val {
+      color: #0f172a;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .highlight-row {
+      background: #eff6ff;
+    }
+
+    .accent-val {
+      color: #0284c7;
+      font-weight: 800;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 142px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .canvas-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #bedCanvas {
+      width: 138px;
+      height: 220px;
+      border-radius: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+    }
+
+    .pressure-tags {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .metrics-side {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-stat span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .mini-stat strong {
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .bar-wrap {
+      margin-top: 2px;
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--card-inner);
+    }
+
+    .bar-visc {
+      background: var(--visc);
+      transition: width 0.2s ease;
+    }
+
+    .bar-iner {
+      background: var(--iner);
+      transition: width 0.2s ease;
+    }
+
+    #chartCanvas {
+      width: 100%;
+      height: 175px;
+      display: block;
+      background: var(--card-inner);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: var(--card-inner);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .control-group {
+      margin-bottom: 11px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    input[type="number"] {
+      width: 96px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.84rem;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .two-col input[type="number"] {
+      width: 100%;
+      margin-top: 4px;
+      text-align: left;
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding-bottom: 14px;
+    }
+  </style>
 </head>
 <body>
   <div class="app-container">
     <header class="app-header">
-      <h1>Packed Bed Simulator</h1>
-      <p>Ergun Equation, Reynolds Number &amp; Flow Regime</p>
+      <h1>Ergun Equation Calculator for Pressure Drop in Packed Bed Column</h1>
+      <p>Interactive Simulation, Reynolds Number &amp; Flow Regime</p>
     </header>
 
-    <!-- Live Column & Regime Display -->
-    <section class="card visual-card">
-      <div class="status-bar">
-        <div id="regime-badge" class="badge badge-transitional">
-          Transitional Flow
-        </div>
-        <div class="re-pill">
-          Re<sub>p</sub> = <strong id="rep-value">0.0</strong>
-        </div>
+    <section class="card equation-card">
+      <div class="top-regime-row">
+        <span id="regime-badge" class="regime-pill regime-transitional">Transitional Flow</span>
+        <span class="fluid-type-pill" id="fluid-kind-label">Fluid: Gas (Air)</span>
       </div>
 
+      <div class="eq-showcase">
+        <div class="eq-row-main" id="ergun-symbolic-eq"></div>
+        <div class="eq-sub-caption">Viscous (Laminar) Term + Inertial (Turbulent) Term</div>
+      </div>
+
+      <div class="eq-showcase sub-showcase">
+        <div class="eq-caption-sm">Numerical Substitution (&Delta;P &amp; &Delta;P/L)</div>
+        <div class="eq-row-sub" id="ergun-numeric-eq"></div>
+      </div>
+
+      <div class="eq-showcase sub-showcase">
+        <div class="eq-caption-sm">Reynolds Number (Re<sub>p</sub>) &amp; Substitution</div>
+        <div class="eq-row-sub" id="reynolds-numeric-eq"></div>
+        <div id="regime-summary-line" class="regime-summary-line"></div>
+      </div>
+
+      <div class="summary-table">
+        <div class="table-row">
+          <span class="t-label">Superficial Velocity (u<sub>0</sub>)</span>
+          <span class="t-val" id="tbl-u0">0.6000 m/s</span>
+        </div>
+        <div class="table-row">
+          <span class="t-label">Reynolds Number (Re<sub>p</sub>)</span>
+          <span class="t-val" id="tbl-rep">0.0000</span>
+        </div>
+        <div class="table-row">
+          <span class="t-label">Viscous / Inertial Split</span>
+          <span class="t-val" id="tbl-split">0% / 0%</span>
+        </div>
+        <div class="table-row highlight-row">
+          <span class="t-label">Total Pressure Drop (&Delta;P)</span>
+          <span class="t-val accent-val" id="tbl-dp">0.0000 kPa (0.00000 bar)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card visual-card">
+      <h2>Packed Bed Column &amp; Flow Visualization</h2>
       <div class="sim-layout">
         <div class="canvas-wrapper">
           <canvas id="bedCanvas" width="220" height="320"></canvas>
@@ -36,70 +490,40 @@
           </div>
         </div>
 
-        <div class="metrics-grid">
-          <div class="metric-box highlight">
-            <span class="metric-label">Total Pressure Drop (&Delta;P)</span>
-            <span class="metric-value" id="dp-kpa">0.000 kPa</span>
-            <span class="metric-sub" id="dp-pa">0.0 Pa</span>
+        <div class="metrics-side">
+          <div class="mini-stat">
+            <span>Pressure Gradient (&Delta;P/L)</span>
+            <strong id="grad-kpa">0.000 kPa/m</strong>
           </div>
-
-          <div class="metric-box">
-            <span class="metric-label">Pressure Gradient (&Delta;P/L)</span>
-            <span class="metric-value-sm" id="dp-grad">0.00 kPa/m</span>
+          <div class="mini-stat">
+            <span>Viscous Contribution</span>
+            <strong id="visc-pa">0.0 Pa</strong>
           </div>
-
-          <div class="metric-box">
-            <span class="metric-label">Viscous Term (Laminar)</span>
-            <span class="metric-value-sm" id="visc-val">0.0 Pa (0%)</span>
+          <div class="mini-stat">
+            <span>Inertial Contribution</span>
+            <strong id="iner-pa">0.0 Pa</strong>
           </div>
-
-          <div class="metric-box">
-            <span class="metric-label">Inertial Term (Turbulent)</span>
-            <span class="metric-value-sm" id="iner-val">0.0 Pa (0%)</span>
+          <div class="bar-wrap">
+            <div class="bar-labels">
+              <span>Viscous <b id="visc-pct">0%</b></span>
+              <span>Inertial <b id="iner-pct">0%</b></span>
+            </div>
+            <div class="bar-track">
+              <div id="visc-bar" class="bar-visc" style="width:50%"></div>
+              <div id="iner-bar" class="bar-iner" style="width:50%"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Viscous vs Inertial Contribution Bar -->
-      <div class="split-bar-wrapper">
-        <div class="split-labels">
-          <span>Viscous: <strong id="visc-pct">0%</strong></span>
-          <span>Inertial: <strong id="iner-pct">0%</strong></span>
-        </div>
-        <div class="split-bar">
-          <div id="visc-bar" class="bar-visc" style="width: 50%"></div>
-          <div id="iner-bar" class="bar-iner" style="width: 50%"></div>
-        </div>
+      <div class="chart-box">
+        <h3>Pressure Drop Curve (&Delta;P vs. u<sub>0</sub>)</h3>
+        <canvas id="chartCanvas" width="360" height="175"></canvas>
       </div>
     </section>
 
-    <!-- Step-by-Step Substitution Card -->
-    <section class="card calc-card">
-      <h2>Step-by-Step Substitution &amp; Flow Regime</h2>
-
-      <div class="sub-block">
-        <div class="sub-title">1. Particle Reynolds Number (Re<sub>p</sub>) &amp; Flow Regime</div>
-        <div class="math-box" id="rep-formula-html"></div>
-        <div class="math-box sub-box" id="rep-sub-html"></div>
-        <div id="regime-explanation" class="regime-note"></div>
-      </div>
-
-      <div class="sub-block">
-        <div class="sub-title">2. Ergun Equation Substitution (&Delta;P)</div>
-        <div class="math-box" id="ergun-formula-html"></div>
-        <div class="math-box sub-box" id="ergun-sub-html"></div>
-      </div>
-    </section>
-
-    <!-- Pressure Drop Curve -->
-    <section class="card chart-card">
-      <h2>Pressure Drop Curve (&Delta;P vs. u<sub>0</sub>)</h2>
-      <canvas id="chartCanvas" width="360" height="190"></canvas>
-    </section>
-
-    <!-- Operating Parameters Controls -->
     <section class="card controls-card">
-      <h2>Operating &amp; Packing Parameters</h2>
+      <h2>Input Parameters</h2>
 
       <div class="preset-row">
         <button type="button" class="preset-btn active" data-fluid="air">Air (25&deg;C)</button>
@@ -125,7 +549,7 @@
 
       <div class="control-group">
         <div class="control-header">
-          <label for="eps-num">Void Fraction / Porosity &varepsilon; (-)</label>
+          <label for="eps-num">Void Fraction &varepsilon; (-)</label>
           <input type="number" id="eps-num" min="0.25" max="0.65" step="0.01" value="0.40" />
         </div>
         <input type="range" id="eps-slider" min="0.25" max="0.65" step="0.01" value="0.40" />
@@ -141,7 +565,7 @@
 
       <div class="control-group">
         <div class="control-header">
-          <label for="phi-num">Particle Sphericity &phi; (-)</label>
+          <label for="phi-num">Sphericity &phi; (-)</label>
           <input type="number" id="phi-num" min="0.50" max="1.00" step="0.01" value="0.85" />
         </div>
         <input type="range" id="phi-slider" min="0.50" max="1.00" step="0.01" value="0.85" />
@@ -149,7 +573,7 @@
 
       <div class="two-col">
         <div class="control-group">
-          <label for="rho-num">Fluid Density &rho; (kg/m&sup3;)</label>
+          <label for="rho-num">Density &rho; (kg/m&sup3;)</label>
           <input type="number" id="rho-num" min="0.1" max="5000" step="0.1" value="1.2" />
         </div>
         <div class="control-group">
@@ -160,10 +584,341 @@
     </section>
 
     <footer class="app-footer">
-      <p>Chemical Separation Processes 1 &bull; Ergun Equation Model</p>
+      <p>Separation Processes 1 &bull; Ergun Equation Packed Bed Simulator</p>
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    const state = {
+      u0: 0.60,
+      dp_mm: 5.0,
+      eps: 0.40,
+      L: 2.0,
+      phi: 0.85,
+      rho: 1.2,
+      mu: 0.000018,
+      fluidPreset: "air",
+      regime: "Transitional"
+    };
+
+    const bedCanvas = document.getElementById("bedCanvas");
+    const bedCtx = bedCanvas.getContext("2d");
+    const chartCanvas = document.getElementById("chartCanvas");
+    const chartCtx = chartCanvas.getContext("2d");
+
+    function bindPair(sliderId, numId, key) {
+      const slider = document.getElementById(sliderId);
+      const num = document.getElementById(numId);
+
+      slider.addEventListener("input", () => {
+        state[key] = parseFloat(slider.value);
+        num.value = slider.value;
+        updateSimulation();
+      });
+
+      num.addEventListener("input", () => {
+        const val = parseFloat(num.value);
+        if (!isNaN(val) && val > 0) {
+          state[key] = val;
+          slider.value = val;
+          updateSimulation();
+        }
+      });
+    }
+
+    bindPair("u0-slider", "u0-num", "u0");
+    bindPair("dp-slider", "dp-num", "dp_mm");
+    bindPair("eps-slider", "eps-num", "eps");
+    bindPair("L-slider", "L-num", "L");
+    bindPair("phi-slider", "phi-num", "phi");
+
+    const rhoInput = document.getElementById("rho-num");
+    const muInput = document.getElementById("mu-num");
+
+    rhoInput.addEventListener("input", () => {
+      const v = parseFloat(rhoInput.value);
+      if (!isNaN(v) && v > 0) {
+        state.rho = v;
+        state.fluidPreset = "custom";
+        setActivePreset("custom");
+        updateSimulation();
+      }
+    });
+
+    muInput.addEventListener("input", () => {
+      const v = parseFloat(muInput.value);
+      if (!isNaN(v) && v > 0) {
+        state.mu = v;
+        state.fluidPreset = "custom";
+        setActivePreset("custom");
+        updateSimulation();
+      }
+    });
+
+    function setActivePreset(type) {
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.fluid === type);
+      });
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.fluid;
+        state.fluidPreset = type;
+        setActivePreset(type);
+        if (type === "air") {
+          state.rho = 1.2;
+          state.mu = 0.000018;
+          rhoInput.value = "1.2";
+          muInput.value = "0.000018";
+        } else if (type === "water") {
+          state.rho = 997.0;
+          state.mu = 0.00089;
+          rhoInput.value = "997.0";
+          muInput.value = "0.00089";
+        }
+        updateSimulation();
+      });
+    });
+
+    function frac(top, bot) {
+      return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+    }
+
+    function fmtVal(n) {
+      if (Math.abs(n) >= 1000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)) {
+        return n.toExponential(2);
+      }
+      return Number(n.toFixed(4)).toString();
+    }
+
+    function computeErgun(u0, dp_mm, eps, L, phi, rho, mu) {
+      const dp = dp_mm / 1000.0;
+      const viscous = L * (150.0 * Math.pow(1 - eps, 2) / Math.pow(eps, 3)) * ((mu * u0) / Math.pow(phi * dp, 2));
+      const inertial = L * (1.75 * (1 - eps) / Math.pow(eps, 3)) * ((rho * u0 * u0) / (phi * dp));
+      const total = viscous + inertial;
+      const rep = (rho * u0 * dp) / (mu * (1 - eps));
+      return { viscous, inertial, total, rep, dp };
+    }
+
+    let particles = [];
+    function regeneratePacking() {
+      particles = [];
+      const colX = 36, colY = 34, colW = 148, colH = 252;
+      const r = Math.max(4, Math.min(16, state.dp_mm * 0.72));
+      const targetArea = colW * colH * (1 - state.eps) * 0.78;
+      const count = Math.min(260, Math.max(18, Math.floor(targetArea / (Math.PI * r * r))));
+
+      let seed = 1337;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: colX + r + rand() * (colW - 2 * r),
+          y: colY + r + rand() * (colH - 2 * r),
+          r
+        });
+      }
+    }
+
+    const tracers = Array.from({ length: 28 }, (_, i) => ({
+      x: 42 + ((i * 37) % 136),
+      y: 36 + ((i * 53) % 248),
+      phase: i * 0.4
+    }));
+
+    function updateSimulation() {
+      const res = computeErgun(state.u0, state.dp_mm, state.eps, state.L, state.phi, state.rho, state.mu);
+      const dpKpa = res.total / 1000;
+      const dpBar = res.total / 100000;
+
+      const symVisc = frac("150 &mu; (1 &minus; &varepsilon;)<sup>2</sup> u<sub>0</sub>", "&varepsilon;<sup>3</sup> d<sub>p</sub><sup>2</sup> &phi;<sup>2</sup>");
+      const symInert = frac("1.75 &rho; (1 &minus; &varepsilon;) u<sub>0</sub><sup>2</sup>", "&varepsilon;<sup>3</sup> d<sub>p</sub> &phi;");
+      document.getElementById("ergun-symbolic-eq").innerHTML =
+        `${frac("&Delta;P", "L")} <span class="math-sym">=</span> ${symVisc} <span class="math-sym">+</span> ${symInert}`;
+
+      const oneMinusEps = 1 - state.eps;
+      const numVisc = frac(
+        `150 &middot; ${fmtVal(state.mu)} &middot; (${fmtVal(oneMinusEps)})<sup>2</sup> &middot; ${fmtVal(state.u0)}`,
+        `(${fmtVal(state.eps)})<sup>3</sup> &middot; (${fmtVal(res.dp)})<sup>2</sup> &middot; (${fmtVal(state.phi)})<sup>2</sup>`
+      );
+      const numInert = frac(
+        `1.75 &middot; ${fmtVal(state.rho)} &middot; (${fmtVal(oneMinusEps)}) &middot; (${fmtVal(state.u0)})<sup>2</sup>`,
+        `(${fmtVal(state.eps)})<sup>3</sup> &middot; (${fmtVal(res.dp)}) &middot; (${fmtVal(state.phi)})`
+      );
+      document.getElementById("ergun-numeric-eq").innerHTML =
+        `&Delta;P <span class="math-sym">=</span> ${fmtVal(state.L)} &middot; [ ${numVisc} <span class="math-sym">+</span> ${numInert} ] <span class="math-sym">=</span> <span class="math-res">${dpKpa.toFixed(4)} kPa</span> (${dpBar.toFixed(5)} bar)`;
+
+      const numRep = frac(
+        `${fmtVal(state.rho)} &middot; ${fmtVal(state.u0)} &middot; ${fmtVal(res.dp)}`,
+        `${fmtVal(state.mu)} &middot; (1 &minus; ${fmtVal(state.eps)})`
+      );
+      document.getElementById("reynolds-numeric-eq").innerHTML =
+        `Re<sub>p</sub> <span class="math-sym">=</span> ${numRep} <span class="math-sym">=</span> <span class="math-res">${res.rep.toFixed(4)}</span>`;
+
+      const badge = document.getElementById("regime-badge");
+      const regLine = document.getElementById("regime-summary-line");
+      badge.className = "regime-pill";
+
+      if (res.rep < 10) {
+        state.regime = "Laminar";
+        badge.classList.add("regime-laminar");
+        badge.textContent = "Laminar Flow (Re_p < 10)";
+        regLine.textContent = `Flow Regime: Laminar Flow (Re_p = ${res.rep.toFixed(2)} < 10) — Viscous forces dominate.`;
+      } else if (res.rep <= 1000) {
+        state.regime = "Transitional";
+        badge.classList.add("regime-transitional");
+        badge.textContent = "Transitional Flow";
+        regLine.textContent = `Flow Regime: Transitional Flow (10 <= Re_p = ${res.rep.toFixed(2)} <= 1000) — Viscous & inertial forces both contribute.`;
+      } else {
+        state.regime = "Turbulent";
+        badge.classList.add("regime-turbulent");
+        badge.textContent = "Turbulent Flow (Re_p > 1000)";
+        regLine.textContent = `Flow Regime: Turbulent Flow (Re_p = ${res.rep.toFixed(2)} > 1000) — Inertial forces dominate.`;
+      }
+
+      const viscPct = res.total > 0 ? (100 * res.viscous) / res.total : 0;
+      const inerPct = res.total > 0 ? (100 * res.inertial) / res.total : 0;
+
+      document.getElementById("fluid-kind-label").textContent =
+        state.fluidPreset === "water" ? "Fluid: Liquid (Water)" : state.fluidPreset === "air" ? "Fluid: Gas (Air)" : "Fluid: Custom";
+
+      document.getElementById("tbl-u0").textContent = `${state.u0.toFixed(4)} m/s`;
+      document.getElementById("tbl-rep").textContent = `${res.rep.toFixed(4)}`;
+      document.getElementById("tbl-split").textContent = `${viscPct.toFixed(1)}% / ${inerPct.toFixed(1)}%`;
+      document.getElementById("tbl-dp").textContent = `${dpKpa.toFixed(4)} kPa (${dpBar.toFixed(5)} bar)`;
+
+      document.getElementById("grad-kpa").textContent = `${(dpKpa / state.L).toFixed(3)} kPa/m`;
+      document.getElementById("visc-pa").textContent = `${res.viscous.toFixed(1)} Pa`;
+      document.getElementById("iner-pa").textContent = `${res.inertial.toFixed(1)} Pa`;
+      document.getElementById("visc-pct").textContent = `${viscPct.toFixed(1)}%`;
+      document.getElementById("iner-pct").textContent = `${inerPct.toFixed(1)}%`;
+      document.getElementById("visc-bar").style.width = `${viscPct}%`;
+      document.getElementById("iner-bar").style.width = `${inerPct}%`;
+
+      regeneratePacking();
+      drawChart();
+    }
+
+    function drawChart() {
+      const w = chartCanvas.width;
+      const h = chartCanvas.height;
+      chartCtx.clearRect(0, 0, w, h);
+
+      const padL = 48, padR = 14, padT = 14, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const uMax = Math.max(2.0, state.u0 * 1.4);
+      const steps = 60;
+      const points = [];
+      let yMax = 0.01;
+
+      for (let i = 0; i <= steps; i++) {
+        const u = (uMax * i) / steps;
+        const { total } = computeErgun(u, state.dp_mm, state.eps, state.L, state.phi, state.rho, state.mu);
+        const kpa = total / 1000;
+        if (kpa > yMax) yMax = kpa;
+        points.push({ u, kpa });
+      }
+
+      chartCtx.strokeStyle = "#334155";
+      chartCtx.lineWidth = 1;
+      chartCtx.beginPath();
+      chartCtx.moveTo(padL, padT);
+      chartCtx.lineTo(padL, padT + plotH);
+      chartCtx.lineTo(padL + plotW, padT + plotH);
+      chartCtx.stroke();
+
+      chartCtx.fillStyle = "#94a3b8";
+      chartCtx.font = "10px sans-serif";
+      chartCtx.fillText(`${yMax.toFixed(2)} kPa`, 4, padT + 10);
+      chartCtx.fillText("0", 28, padT + plotH);
+      chartCtx.fillText("0 m/s", padL, h - 8);
+      chartCtx.fillText(`${uMax.toFixed(1)} m/s`, w - 48, h - 8);
+
+      chartCtx.strokeStyle = "#38bdf8";
+      chartCtx.lineWidth = 2.3;
+      chartCtx.beginPath();
+      points.forEach((pt, idx) => {
+        const x = padL + (pt.u / uMax) * plotW;
+        const y = padT + plotH - (pt.kpa / yMax) * plotH;
+        if (idx === 0) chartCtx.moveTo(x, y);
+        else chartCtx.lineTo(x, y);
+      });
+      chartCtx.stroke();
+
+      const cur = computeErgun(state.u0, state.dp_mm, state.eps, state.L, state.phi, state.rho, state.mu).total / 1000;
+      const cx = padL + (state.u0 / uMax) * plotW;
+      const cy = padT + plotH - (cur / yMax) * plotH;
+
+      chartCtx.fillStyle = "#ef4444";
+      chartCtx.beginPath();
+      chartCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+      chartCtx.fill();
+    }
+
+    function animateBed(time) {
+      const w = bedCanvas.width;
+      const h = bedCanvas.height;
+      bedCtx.clearRect(0, 0, w, h);
+
+      const colX = 36, colY = 34, colW = 148, colH = 252;
+
+      const grad = bedCtx.createLinearGradient(0, colY + colH, 0, colY);
+      grad.addColorStop(0, "rgba(239, 68, 68, 0.25)");
+      grad.addColorStop(1, "rgba(56, 189, 248, 0.12)");
+      bedCtx.fillStyle = grad;
+      bedCtx.fillRect(colX, colY, colW, colH);
+
+      bedCtx.strokeStyle = "#64748b";
+      bedCtx.lineWidth = 2.5;
+      bedCtx.strokeRect(colX, colY, colW, colH);
+
+      bedCtx.fillStyle = "#94a3b8";
+      bedCtx.font = "10px sans-serif";
+      bedCtx.fillText(`L=${state.L.toFixed(1)}m`, 2, colY + colH / 2);
+
+      particles.forEach((p) => {
+        bedCtx.fillStyle = "#d97706";
+        bedCtx.strokeStyle = "#78350f";
+        bedCtx.lineWidth = 1;
+        bedCtx.beginPath();
+        bedCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bedCtx.fill();
+        bedCtx.stroke();
+      });
+
+      const speed = Math.min(5.5, 0.5 + state.u0 * 2.2);
+      const jitter = state.regime === "Turbulent" ? 2.4 : state.regime === "Transitional" ? 1.1 : 0.2;
+
+      bedCtx.fillStyle = "#38bdf8";
+      tracers.forEach((t) => {
+        t.y -= speed;
+        if (t.y < colY + 4) t.y = colY + colH - 4;
+        const wx = t.x + Math.sin(time * 0.01 + t.phase) * jitter;
+        bedCtx.beginPath();
+        bedCtx.arc(wx, t.y, 2.3, 0, Math.PI * 2);
+        bedCtx.fill();
+      });
+
+      bedCtx.strokeStyle = "#38bdf8";
+      bedCtx.lineWidth = 2;
+      bedCtx.beginPath();
+      bedCtx.moveTo(w / 2, h - 6);
+      bedCtx.lineTo(w / 2, colY + colH + 4);
+      bedCtx.moveTo(w / 2, colY - 4);
+      bedCtx.lineTo(w / 2, 8);
+      bedCtx.stroke();
+
+      requestAnimationFrame(animateBed);
+    }
+
+    updateSimulation();
+    requestAnimationFrame(animateBed);
+  </script>
 </body>
 </html>
